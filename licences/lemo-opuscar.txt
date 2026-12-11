@@ -1,0 +1,94 @@
+The code in this folder comes from Lemo-Opuscar by Lemomo (LemoLab):
+https://github.com/lemomo-ai/lemo-opuscar, at commit
+439b98af08b04400f8fd8a8dd19cd773c0c96532 (26 November 2026).
+
+  crt.ts   from styles/ascii-crt/demo/crt.js, ported to TypeScript, with these changes:
+           - the output canvas can be a different size from the scene, so the
+             scanlines and the beam smear count the scene's pixels (a new sres
+             uniform), and the bloom levels are fixed fractions of the scene
+           - the bloom passes run only when the scene changes, and can be
+             skipped for the game's "off" effects setting
+           - a new flash uniform scales the power-on and power-off line, for
+             the "reduced" effects setting
+           - the power line's colour comes from the phosphor's colours, so it
+             suits amber, green and white
+           - a new pull uniform streaks the picture towards the middle, for
+             the pull-in at the start of LANTERN's flights
+           - uniform locations are cached, a lost WebGL context is rebuilt,
+             and glassToScene() maps a point on the glass back to the scene
+             with the same curve, for mouse clicks
+
+  lightbox/  the engine of the cutaways' lightbox (decision 115), from the demo of
+             Lemo-Opuscar's Paper-cut Lightbox style, styles/paper-lantern/demo/src/,
+             ported to TypeScript. Only the parts that the game uses are ported.
+    lib.ts     from lib.js: the clamps, easing, seeded random source and noise
+    paper.ts   from paper.js, with these changes:
+               - a sheet is drawn at 2,400 pixels a metre unless it asks for more
+                 or fewer, so that a box's textures stay small
+               - the grain and the pulp's mottle are made when first used, and the
+                 mottle is shared by every sheet and kept when a scene is freed
+               - the mottle's tiles are the same size in metres on every sheet
+               - the headlight beam's uniforms are gone, and each sheet has its
+                 own depth material
+               - a glow map's red is its brightness and its blue each window's
+                 turn to light, with a new uGT uniform and glowAt(), so that
+                 windows light up one by one
+               - burst() can also be a fan up from the middle of its bottom edge
+               - new helpers: tintLinear() and uni(); each sheet records the
+                 size of its textures
+    stage.ts   from stage.js, with these changes:
+               - no aim() or hand-held drift: the game's World scene places the
+                 camera, which looks straight ahead so that the CRT canvas lies
+                 on the M-80's glass
+               - the shadow map's size and blur are options, and the top light's
+                 and fill light's strengths as built are kept for the boxes
+               - dispose() leaves the shared textures
+    post.ts    from post.js, with these changes:
+               - the depth of field's aperture and largest blur scale with the
+                 picture's height, so that they look the same in any window
+               - the gather's number of samples is a parameter, and the depth of
+                 field and the bloom can be turned off, for the steps down on a
+                 slow computer
+               - the last pass mixes two shots for a dissolve; there is no iris
+                 or curtain
+               - bytes() and dispose() for the render targets
+
+The rest of the game's code is its own, but some of it follows Lemo-Opuscar's
+code closely, under the same licence:
+  ../../render/glyphs.ts    the glyph atlas follows initTerm() in
+                            styles/ascii-crt/demo/term.js (VT323 at a large size,
+                            filled and stroked, with tinted copies)
+  ../../render/screen.ts    drawing cells follows glyph(), inverse() and cursor()
+                            in term.js, and the afterglow follows decay() in
+                            styles/ascii-crt/demo/main.js
+  ../../render/pictures.ts  the density ramp and dither follow makeRamp(), pick()
+                            and cellsFromImage() in term.js
+
+The rest of the cutaways' code (../../render/lightbox/ and
+../../scenes/lightbox-set.ts) is the game's own: its boxes, shots, props and
+light cues follow the ideas of the Paper-cut Lightbox style, in our own words.
+
+Lemo-Opuscar's LICENSE puts this code under the MIT License (its rule 4).
+Only the code is used. None of Lemo-Opuscar's docs (its STYLE.md and DEMO.md
+files, under CC BY-NC 4.0), films, pictures, fonts or music are copied here.
+
+
+MIT License
+
+Copyright (c) 2026 SecondFirst Pty Ltd, trading as LemoLab
+(the files name it as "2026 Lemomo (LemoLab)")
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
